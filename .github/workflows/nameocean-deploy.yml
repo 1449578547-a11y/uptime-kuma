@@ -1,0 +1,26 @@
+name: Deploy to NameOcean
+on:
+  workflow_dispatch:
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Push to NameOcean
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keygen -t ed25519 -N '' -f ~/.ssh/id_ed25519 -C nameocean-deploy
+          echo "PUBLIC_KEY_START"
+          cat ~/.ssh/id_ed25519.pub
+          echo "PUBLIC_KEY_END"
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2057"
+          git remote add nameocean ssh://root@c96995a5.nameocean.app:2057/root/app.git
+          for i in $(seq 1 60); do
+            echo "push attempt $i"
+            if git push nameocean HEAD:master; then echo DEPLOY_PUSH_OK; exit 0; fi
+            sleep 20
+          done
+          exit 1
