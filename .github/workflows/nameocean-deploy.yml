@@ -17,7 +17,7 @@ jobs:
           cat ~/.ssh/id_ed25519.pub
           echo "PUBLIC_KEY_END"
           export GIT_SSH_COMMAND="ssh -i ~/.ssh/id_ed25519 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -p 2057"
-          git remote add nameocean ssh://root@c96995a5.nameocean.app:2057/root/app.git
+          git remote add nameocean ssh://root@c96995a5.nameocean.app:2057/root/app
           for i in $(seq 1 60); do
             echo "push attempt $i"
             if git push nameocean HEAD:master; then echo DEPLOY_PUSH_OK; exit 0; fi
